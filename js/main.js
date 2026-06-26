@@ -256,7 +256,6 @@ lightbox?.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeLightbox();
 });
-
 // ====== BOOKING FORM ======
 const bookingForm = document.getElementById('bookingForm');
 const formSuccess = document.getElementById('formSuccess');
@@ -268,27 +267,45 @@ bookingForm?.addEventListener('submit', (e) => {
   const phone = document.getElementById('bookPhone')?.value;
   const exam = document.getElementById('bookExam')?.value;
 
-  // Show success
-  bookingForm.style.display = 'none';
-  if (formSuccess) {
-    formSuccess.classList.add('show');
-    formSuccess.innerHTML = `
-      <div class="success-icon">🎉</div>
-      <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:12px;">Booking Request Sent!</h2>
-      <p style="color:var(--text-secondary);margin-bottom:20px;">
-        Thank you <strong>${name}</strong>! We've received your seat booking request.<br>
-        Our team will contact you on <strong>${phone}</strong> within 24 hours.
-      </p>
-      <a href="https://wa.me/916300655065?text=Hi!%20I%20just%20submitted%20a%20booking%20form%20on%20your%20website.%20My%20name%20is%20${encodeURIComponent(name)}%20and%20I'm%20preparing%20for%20${encodeURIComponent(exam)}." 
-         class="btn btn-whatsapp" target="_blank" style="margin-bottom:12px;">
-        <i class="fab fa-whatsapp"></i> Confirm on WhatsApp
-      </a>
-      <br>
-      <a href="index.html" class="btn btn-secondary" style="margin-top:8px;">
-        <i class="fas fa-home"></i> Back to Home
-      </a>
-    `;
-  }
+  const submitButton = bookingForm.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.disabled = true;
+
+  fetch('/api/book', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, phone, exam })
+  })
+  .then(res => {
+    if (!res.ok) throw new Error('Server error');
+    return res.json();
+  })
+  .then(data => {
+    bookingForm.style.display = 'none';
+    if (formSuccess) {
+      formSuccess.classList.add('show');
+      formSuccess.innerHTML = `
+        <div class="success-icon">🎉</div>
+        <h2 style="font-size:1.6rem;font-weight:800;margin-bottom:12px;">Booking Request Sent!</h2>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">
+          Thank you <strong>${name}</strong>! We've received your seat booking request.<br>
+          Our team will contact you on <strong>${phone}</strong> within 24 hours.
+        </p>
+        <a href="https://wa.me/916300655065?text=Hi!%20I%20just%20submitted%20a%20booking%20form%20on%20your%20website.%20My%20name%20is%20${encodeURIComponent(name)}%20and%20I'm%20preparing%20for%20${encodeURIComponent(exam)}." 
+           class="btn btn-whatsapp" target="_blank" style="margin-bottom:12px;">
+          <i class="fab fa-whatsapp"></i> Confirm on WhatsApp
+        </a>
+        <br>
+        <a href="index.html" class="btn btn-secondary" style="margin-top:8px;">
+          <i class="fas fa-home"></i> Back to Home
+        </a>
+      `;
+    }
+  })
+  .catch(err => {
+    console.error('Error submitting booking:', err);
+    alert('Oops! Something went wrong while reserving your seat. Please try again or contact us directly on +91 6300655065.');
+    if (submitButton) submitButton.disabled = false;
+  });
 });
 
 // ====== CONTACT FORM ======
@@ -298,23 +315,45 @@ const contactSuccess = document.getElementById('contactSuccess');
 contactForm?.addEventListener('submit', (e) => {
   e.preventDefault();
   const name = document.getElementById('contactName')?.value;
-  
-  contactForm.style.display = 'none';
-  if (contactSuccess) {
-    contactSuccess.classList.add('show');
-    contactSuccess.innerHTML = `
-      <div class="success-icon">✅</div>
-      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:12px;">Message Sent!</h2>
-      <p style="color:var(--text-secondary);margin-bottom:20px;">
-        Thank you <strong>${name}</strong>! We've received your message and will get back to you soon.
-      </p>
-      <a href="https://wa.me/916300655065" class="btn btn-whatsapp" target="_blank">
-        <i class="fab fa-whatsapp"></i> Chat on WhatsApp
-      </a>
-    `;
-  }
-});
+  const phone = document.getElementById('contactPhone')?.value;
+  const email = document.getElementById('contactEmail')?.value;
+  const subject = document.getElementById('contactSubject')?.value;
+  const message = document.getElementById('contactMessage')?.value;
 
+  const submitButton = contactForm.querySelector('button[type="submit"]');
+  if (submitButton) submitButton.disabled = true;
+
+  fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, phone, email, subject, message })
+  })
+  .then(res => {
+    if (!res.ok) throw new Error('Server error');
+    return res.json();
+  })
+  .then(data => {
+    contactForm.style.display = 'none';
+    if (contactSuccess) {
+      contactSuccess.classList.add('show');
+      contactSuccess.innerHTML = `
+        <div class="success-icon">✅</div>
+        <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:12px;">Message Sent!</h2>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">
+          Thank you <strong>${name}</strong>! We've received your message and will get back to you soon.
+        </p>
+        <a href="https://wa.me/916300655065" class="btn btn-whatsapp" target="_blank">
+          <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+        </a>
+      `;
+    }
+  })
+  .catch(err => {
+    console.error('Error submitting message:', err);
+    alert('Oops! Something went wrong while sending your message. Please try again or contact us directly on +91 6300655065.');
+    if (submitButton) submitButton.disabled = false;
+  });
+});
 // ====== ACTIVE NAV LINK ======
 const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 document.querySelectorAll('.nav-link').forEach(link => {

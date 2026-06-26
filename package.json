@@ -1,0 +1,13 @@
+{
+  "name": "parul-library",
+  "version": "1.0.0",
+  "description": "Parul Library - Premium Student Library Website",
+  "main": "index.html",
+  "scripts": {
+    "start": "echo \"Open index.html directly or host it on a server\""
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "pg": "^8.22.0"
+  }
+}
